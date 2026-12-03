@@ -87,7 +87,7 @@
 - `code-ai eval run --solver null` completed successfully: 30 tasks, 29 completed, 0 passed, 30 failed, 1 timeout, 0.00% pass rate, 23.8 seconds. This is the null-solver baseline, not evidence of model quality.
 - Local CI-equivalent checks passed: Ruff lint, Ruff format check (70 files already formatted), `pip check`, and the full test suite (102 passed, 3 warnings in 3.71s).
 - Ollama is installed, but `ollama list` could not access `127.0.0.1:11434`; Windows reported that socket access was forbidden by the sandbox. No server was started and no model was downloaded. Live model discovery and CLI streaming therefore remain unverified.
-- Git metadata has since been initialized on `main`; no files have been staged or committed, and no remote is configured. Remote CI status and the required `gate-1` tag are therefore still unavailable.
+- Git metadata is initialized on `main`; the initial project snapshot is committed as `f49fc02` (116 files). No remote is configured, so remote CI status is unavailable; the `gate-1` tag is not created because live Ollama streaming has not passed.
 - **Gate 1 has not passed. Do not start P8 until local Ollama streaming and the required CI/Git evidence are available.**
 
 ## User-Requested UI Preview
@@ -98,14 +98,14 @@
 ## Known Issues & Open Decisions
 
 - `LICENSE` file is not yet created (awaiting user choice between MIT and Apache-2.0).
-- Git metadata is initialized on `main`, but the project files remain untracked and no remote is configured; no commit or gate tag exists.
+- Git metadata is initialized on `main` with initial commit `f49fc02`; no remote is configured and the `gate-1` tag has not been created.
 - `AGENTS.md` and `BUILD_PLAN.md` refer to `PRD.md`, but the checked-in filename is lowercase `prd.md` (a case-sensitive portability issue).
 - On this Windows host, Application Control blocks `.venv\Scripts\*.exe` shims (`pip.exe`, `code-ai.exe`); run via `.\.venv\Scripts\python.exe -m ...`.
 - `starlette.testclient` emitted a `StarletteDeprecationWarning` regarding `httpx` vs `httpx2`.
 - Ollama was not reachable for manual integration testing in this environment; mocked API coverage is available, but compatibility with the installed server version remains unverified.
 - Provider cancellation closes the client-side stream; a server-side generation cancellation endpoint is not implemented.
-- Gate 1 is blocked on sandbox access to the local Ollama endpoint, plus the missing commit, remote CI evidence, and gate tag.
+- Gate 1 is blocked on sandbox access to the local Ollama endpoint and remote CI evidence. The initial local commit exists, but no remote is configured and the gate tag is withheld until live streaming passes.
 
 ## Next Recommended Task
 
-- **Resume Gate 1 verification** when local Ollama endpoint access is permitted and commit/remote CI evidence is available; do not begin P8 before the gate passes.
+- **Resume Gate 1 verification** when local Ollama endpoint access is permitted and remote CI evidence is available; do not begin P8 before the gate passes.
