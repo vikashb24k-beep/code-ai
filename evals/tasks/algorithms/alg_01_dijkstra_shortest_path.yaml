@@ -1,0 +1,32 @@
+id: alg_01_dijkstra_shortest_path
+category: algorithms
+title: Dijkstra shortest path
+description: Compute shortest path distances and node path in a non-negative weighted graph.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Returns `(distance, path)` from `start` to `target`, or `None` if unreachable.
+prompt: |
+  Implement `shortest_path(graph: dict[str, list[tuple[str, int]]], start: str, target: str) -> tuple[int, list[str]] | None`
+  in `dijkstra.py`. Graph edges have non-negative integer weights. Return `None` if `target` is unreachable.
+starter_files:
+  dijkstra.py: |
+    def shortest_path(
+        graph: dict[str, list[tuple[str, int]]], start: str, target: str
+    ) -> tuple[int, list[str]] | None:
+        raise NotImplementedError("Implement shortest_path")
+hidden_tests:
+  test_dijkstra.py: |
+    from dijkstra import shortest_path
+
+
+    def test_shortest_path() -> None:
+        graph = {
+            "A": [("B", 4), ("C", 1)],
+            "C": [("B", 2), ("D", 5)],
+            "B": [("D", 1)],
+            "D": [],
+            "Z": [],
+        }
+        assert shortest_path(graph, "A", "D") == (4, ["A", "C", "B", "D"])
+        assert shortest_path(graph, "A", "A") == (0, ["A"])
+        assert shortest_path(graph, "A", "Z") is None

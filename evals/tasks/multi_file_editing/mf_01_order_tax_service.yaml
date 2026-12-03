@@ -1,0 +1,57 @@
+id: mf_01_order_tax_service
+category: multi_file_editing
+title: Add regional tax support across order models and calculator
+description: Extend OrderItem/OrderSummary and calculator to support regional tax rates while keeping existing totals intact.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Computes subtotal, tax amount by region code, and grand total across models.py and calculator.py.
+prompt: |
+  Update `shop/models.py` and `shop/calculator.py` to support optional `region: str = "DEFAULT"`
+  tax calculation (`DEFAULT`: 0.0, `US-CA`: 0.0825, `EU-DE`: 0.19).
+  Preserve `OrderItem` fields and add `tax` and `total` fields to `OrderSummary`.
+  `calculate_order(items, region="DEFAULT")` should raise `ValueError` for unknown regions.
+starter_files:
+  shop/__init__.py: ""
+  shop/models.py: |
+    from dataclasses import dataclass
+
+
+    @dataclass(frozen=True)
+    class OrderItem:
+        sku: str
+        unit_price: float
+        quantity: int
+
+
+    @dataclass(frozen=True)
+    class OrderSummary:
+        subtotal: float
+  shop/calculator.py: |
+    from shop.models import OrderItem, OrderSummary
+
+
+    def calculate_order(items: list[OrderItem]) -> OrderSummary:
+        subtotal = round(sum(item.unit_price * item.quantity for item in items), 2)
+        return OrderSummary(subtotal=subtotal)
+hidden_tests:
+  test_shop.py: |
+    import pytest
+
+    from shop.calculator import calculate_order
+    from shop.models import OrderItem
+
+
+    def test_calculate_order_with_tax() -> None:
+        items = [OrderItem("A1", 50.0, 2)]
+        default_summary = calculate_order(items)
+        assert default_summary.subtotal == 100.0
+        assert default_summary.tax == 0.0
+        assert default_summary.total == 100.0
+
+        ca_summary = calculate_order(items, region="US-CA")
+        assert ca_summary.subtotal == 100.0
+        assert ca_summary.tax == 8.25
+        assert ca_summary.total == 108.25
+
+        with pytest.raises(ValueError):
+            calculate_order(items, region="MARS")

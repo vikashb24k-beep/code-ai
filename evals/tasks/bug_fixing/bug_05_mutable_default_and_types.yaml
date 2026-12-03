@@ -1,0 +1,33 @@
+id: bug_05_mutable_default_and_types
+category: bug_fixing
+title: Fix mutable default and type coercion
+description: Fix shared mutable default list and numeric string handling in batch accumulator.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Isolates separate calls and sums integer/numeric-string items cleanly.
+prompt: |
+  Fix `append_scores(new_scores: list[int | str], bucket: list[int] | None = None)` in `scores.py`.
+  Do not share mutable state across calls when `bucket` is omitted, and coerce numeric strings
+  (e.g. `"12"`) to `int`, raising `ValueError` for non-numeric strings or `bool` values.
+starter_files:
+  scores.py: |
+    def append_scores(new_scores: list[int | str], bucket: list[int] = []) -> list[int]:
+        for score in new_scores:
+            bucket.append(score)
+        return bucket
+hidden_tests:
+  test_scores.py: |
+    import pytest
+
+    from scores import append_scores
+
+
+    def test_append_scores() -> None:
+        first = append_scores(["10", 20])
+        second = append_scores([5])
+        assert first == [10, 20]
+        assert second == [5]
+        with pytest.raises(ValueError):
+            append_scores(["abc"])
+        with pytest.raises(ValueError):
+            append_scores([True])  # type: ignore[list-item]

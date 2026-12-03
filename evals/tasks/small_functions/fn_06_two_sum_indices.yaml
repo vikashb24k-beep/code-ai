@@ -1,0 +1,24 @@
+id: fn_06_two_sum_indices
+category: small_functions
+title: Two sum indices
+description: Find two distinct indices whose values sum to target using a hash map.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Returns ordered pair `(i, j)` with `i < j` and `nums[i] + nums[j] == target`, or `None` if no pair exists.
+prompt: |
+  Implement `two_sum(nums: list[int], target: int) -> tuple[int, int] | None` in `pairs.py`.
+  Return `(i, j)` with `i < j` such that `nums[i] + nums[j] == target`, or `None` if absent.
+starter_files:
+  pairs.py: |
+    def two_sum(nums: list[int], target: int) -> tuple[int, int] | None:
+        raise NotImplementedError("Implement two_sum")
+hidden_tests:
+  test_pairs.py: |
+    from pairs import two_sum
+
+
+    def test_two_sum() -> None:
+        assert two_sum([2, 7, 11, 15], 9) == (0, 1)
+        assert two_sum([3, 3], 6) == (0, 1)
+        assert two_sum([-3, 4, 3, 90], 0) == (0, 2)
+        assert two_sum([1, 2, 3], 7) is None

@@ -1,0 +1,24 @@
+id: bug_07_csv_quote_boundary
+category: bug_fixing
+title: Fix CSV line parser boundary cases
+description: Fix quoted commas, doubled quotes, and trailing empty fields in CSV line splitter.
+difficulty: medium
+timeout: 10.0
+expected_behavior: Parses quoted fields with embedded commas and `""` escapes, plus trailing empty fields.
+prompt: |
+  Fix `parse_csv_line(line: str) -> list[str]` in `csv_line.py`.
+  Support quoted fields containing commas, `""` escaped quotes inside quoted fields,
+  and preserve trailing empty fields (e.g. `"a,b,"` -> `["a", "b", ""]`).
+starter_files:
+  csv_line.py: |
+    def parse_csv_line(line: str) -> list[str]:
+        return line.split(",")
+hidden_tests:
+  test_csv_line.py: |
+    from csv_line import parse_csv_line
+
+
+    def test_parse_csv_line() -> None:
+        assert parse_csv_line('a,"b,c",d') == ["a", "b,c", "d"]
+        assert parse_csv_line('"say ""hi""",x,') == ['say "hi"', "x", ""]
+        assert parse_csv_line("") == [""]

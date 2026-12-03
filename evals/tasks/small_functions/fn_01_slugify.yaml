@@ -1,0 +1,26 @@
+id: fn_01_slugify
+category: small_functions
+title: Slugify string
+description: Implement URL-safe slug generation for arbitrary input text.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Converts input text to lowercase ASCII hyphen-separated slugs, collapsing repeated separators and trimming edge hyphens.
+prompt: |
+  Implement `slugify(text: str) -> str` in `slugger.py`.
+  Normalize unicode characters to ASCII, lowercase the result, replace non-alphanumeric runs
+  with a single `-`, and strip leading/trailing hyphens. Return an empty string if no
+  alphanumeric characters remain.
+starter_files:
+  slugger.py: |
+    def slugify(text: str) -> str:
+        raise NotImplementedError("Implement slugify")
+hidden_tests:
+  test_slugger.py: |
+    from slugger import slugify
+
+
+    def test_basic_slugify() -> None:
+        assert slugify("Hello, World!") == "hello-world"
+        assert slugify("  Multiple   Spaces__and--dashes  ") == "multiple-spaces-and-dashes"
+        assert slugify("Café Crème 2026") == "cafe-creme-2026"
+        assert slugify("!!!") == ""

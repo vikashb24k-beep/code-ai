@@ -1,0 +1,28 @@
+id: alg_02_knapsack_01
+category: algorithms
+title: 0/1 Knapsack dynamic programming
+description: Solve 0/1 knapsack returning maximum value and selected item indices.
+difficulty: hard
+timeout: 15.0
+expected_behavior: Returns `(max_value, chosen_indices)` with total weight <= capacity and deterministic ascending indices.
+prompt: |
+  Implement `knapsack_01(weights: list[int], values: list[int], capacity: int) -> tuple[int, list[int]]`
+  in `knapsack.py`. Return `(max_value, sorted_indices)` respecting `capacity >= 0`.
+starter_files:
+  knapsack.py: |
+    def knapsack_01(
+        weights: list[int], values: list[int], capacity: int
+    ) -> tuple[int, list[int]]:
+        raise NotImplementedError("Implement knapsack_01")
+hidden_tests:
+  test_knapsack.py: |
+    from knapsack import knapsack_01
+
+
+    def test_knapsack_01() -> None:
+        max_val, indices = knapsack_01([2, 3, 4, 5], [3, 4, 5, 8], 5)
+        assert max_val == 8
+        assert sum([2, 3, 4, 5][i] for i in indices) <= 5
+        assert sum([3, 4, 5, 8][i] for i in indices) == 8
+        assert knapsack_01([], [], 10) == (0, [])
+        assert knapsack_01([5], [10], 0) == (0, [])

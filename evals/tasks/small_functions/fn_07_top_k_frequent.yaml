@@ -1,0 +1,25 @@
+id: fn_07_top_k_frequent
+category: small_functions
+title: Top K frequent elements
+description: Return the k most frequent integers with deterministic tie-breaking.
+difficulty: medium
+timeout: 10.0
+expected_behavior: Returns top k integers sorted by descending frequency, then ascending integer value on ties.
+prompt: |
+  Implement `top_k_frequent(nums: list[int], k: int) -> list[int]` in `topk.py`.
+  Return at most `k` items ordered by descending frequency; break ties by smaller integer first.
+  Return `[]` when `k <= 0` or `nums` is empty.
+starter_files:
+  topk.py: |
+    def top_k_frequent(nums: list[int], k: int) -> list[int]:
+        raise NotImplementedError("Implement top_k_frequent")
+hidden_tests:
+  test_topk.py: |
+    from topk import top_k_frequent
+
+
+    def test_top_k_frequent() -> None:
+        assert top_k_frequent([1, 1, 1, 2, 2, 3], 2) == [1, 2]
+        assert top_k_frequent([4, 2, 4, 2, 1], 2) == [2, 4]
+        assert top_k_frequent([], 3) == []
+        assert top_k_frequent([1, 2], 0) == []

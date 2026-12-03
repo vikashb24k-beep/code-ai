@@ -1,0 +1,25 @@
+id: fn_08_binary_search_bounds
+category: small_functions
+title: Binary search bounds
+description: Implement lower_bound and upper_bound on a sorted list.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Returns `(first_index, last_index)` of `target` in sorted `nums`, or `(-1, -1)` if absent.
+prompt: |
+  Implement `search_range(nums: list[int], target: int) -> tuple[int, int]` in `bounds.py`.
+  Return `(first_idx, last_idx)` of `target` in sorted `nums` using O(log n) search,
+  or `(-1, -1)` if `target` is not present.
+starter_files:
+  bounds.py: |
+    def search_range(nums: list[int], target: int) -> tuple[int, int]:
+        raise NotImplementedError("Implement search_range")
+hidden_tests:
+  test_bounds.py: |
+    from bounds import search_range
+
+
+    def test_search_range() -> None:
+        assert search_range([5, 7, 7, 8, 8, 10], 8) == (3, 4)
+        assert search_range([5, 7, 7, 8, 8, 10], 6) == (-1, -1)
+        assert search_range([1], 1) == (0, 0)
+        assert search_range([], 1) == (-1, -1)

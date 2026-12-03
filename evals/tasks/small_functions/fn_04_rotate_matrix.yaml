@@ -1,0 +1,25 @@
+id: fn_04_rotate_matrix
+category: small_functions
+title: Rotate square matrix 90 degrees
+description: Rotate an N x N matrix 90 degrees clockwise without mutating the input.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Returns a new N x N matrix rotated 90 degrees clockwise; handles 0x0 and 1x1 matrices.
+prompt: |
+  Implement `rotate_clockwise(matrix: list[list[int]]) -> list[list[int]]` in `matrix_ops.py`.
+  Do not mutate the input matrix.
+starter_files:
+  matrix_ops.py: |
+    def rotate_clockwise(matrix: list[list[int]]) -> list[list[int]]:
+        raise NotImplementedError("Implement rotate_clockwise")
+hidden_tests:
+  test_matrix_ops.py: |
+    from matrix_ops import rotate_clockwise
+
+
+    def test_rotate_clockwise() -> None:
+        original = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+        assert rotate_clockwise(original) == [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+        assert original == [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+        assert rotate_clockwise([[42]]) == [[42]]
+        assert rotate_clockwise([]) == []

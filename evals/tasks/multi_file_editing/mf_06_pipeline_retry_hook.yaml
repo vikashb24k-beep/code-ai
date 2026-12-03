@@ -1,0 +1,69 @@
+id: mf_06_pipeline_retry_hook
+category: multi_file_editing
+title: Add bounded retries and status hook across pipeline step and runner
+description: Add per-step retry counts and completion callback across step definition and runner.
+difficulty: hard
+timeout: 15.0
+expected_behavior: Retries failing steps up to `max_retries`, records attempts, invokes `on_step` hook, and stops on exhausted retries.
+prompt: |
+  Update `pipe/step.py` and `pipe/runner.py` so `Step` supports `max_retries: int = 0`
+  and `run_pipeline(steps, on_step=None)` executes steps in order, retrying exceptions up to
+  `max_retries` times, returning `RunSummary(succeeded, failed_step, attempts_by_step)`.
+starter_files:
+  pipe/__init__.py: ""
+  pipe/step.py: |
+    from collections.abc import Callable
+    from dataclasses import dataclass
+
+
+    @dataclass(frozen=True)
+    class Step:
+        name: str
+        fn: Callable[[], None]
+  pipe/runner.py: |
+    from dataclasses import dataclass
+
+    from pipe.step import Step
+
+
+    @dataclass(frozen=True)
+    class RunSummary:
+        succeeded: bool
+        failed_step: str | None
+
+
+    def run_pipeline(steps: list[Step]) -> RunSummary:
+        for step in steps:
+            step.fn()
+        return RunSummary(succeeded=True, failed_step=None)
+hidden_tests:
+  test_pipe.py: |
+    from pipe.runner import run_pipeline
+    from pipe.step import Step
+
+
+    def test_pipeline_retries_and_hook() -> None:
+        calls = {"flaky": 0}
+        events: list[tuple[str, bool]] = []
+
+        def flaky() -> None:
+            calls["flaky"] += 1
+            if calls["flaky"] < 3:
+                raise RuntimeError("transient")
+
+        def always_fail() -> None:
+            raise ValueError("fatal")
+
+        ok_summary = run_pipeline(
+            [Step("flaky", flaky, max_retries=2)],
+            on_step=lambda name, ok: events.append((name, ok)),
+        )
+        assert ok_summary.succeeded is True
+        assert ok_summary.failed_step is None
+        assert ok_summary.attempts_by_step == {"flaky": 3}
+        assert events == [("flaky", True)]
+
+        fail_summary = run_pipeline([Step("bad", always_fail, max_retries=1)])
+        assert fail_summary.succeeded is False
+        assert fail_summary.failed_step == "bad"
+        assert fail_summary.attempts_by_step == {"bad": 2}

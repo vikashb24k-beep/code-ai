@@ -1,0 +1,31 @@
+id: bug_01_off_by_one_pagination
+category: bug_fixing
+title: Fix pagination slice and total pages
+description: Fix off-by-one errors in page slicing and total page count calculation.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Returns exact items for 1-indexed `page` and computes `ceil(total / page_size)` pages.
+prompt: |
+  Fix the pagination bugs in `paginator.py`.
+  `paginate(items, page, page_size)` uses 1-indexed pages and must return
+  `(page_items, total_pages)` without skipping the first item or miscounting exact multiples.
+starter_files:
+  paginator.py: |
+    def paginate(items: list[object], page: int, page_size: int) -> tuple[list[object], int]:
+        if page < 1 or page_size < 1:
+            raise ValueError("page and page_size must be >= 1")
+        total_pages = len(items) // page_size + 1
+        start = page * page_size
+        end = start + page_size
+        return items[start:end], total_pages
+hidden_tests:
+  test_paginator.py: |
+    from paginator import paginate
+
+
+    def test_paginate() -> None:
+        items = [1, 2, 3, 4, 5, 6]
+        assert paginate(items, 1, 2) == ([1, 2], 3)
+        assert paginate(items, 3, 2) == ([5, 6], 3)
+        assert paginate([1, 2, 3, 4, 5], 3, 2) == ([5], 3)
+        assert paginate([], 1, 5) == ([], 0)

@@ -1,0 +1,89 @@
+id: app_01_expense_tracker
+category: small_applications
+title: Multi-file expense tracker application
+description: Build a validated expense tracker application with storage, filtering, category totals, and budget alerts.
+difficulty: hard
+timeout: 20.0
+expected_behavior: Validates positive amounts and non-empty categories, persists expenses in store, summarizes by category, and flags budget overruns.
+prompt: |
+  Complete the multi-file expense tracker in `expenses/models.py`, `expenses/store.py`, and `expenses/summary.py`.
+  - `Expense(id: str, category: str, amount: float, description: str)` must validate `amount > 0` and non-empty `category`.
+  - `ExpenseStore` supports `add(expense)`, `list_by_category(category=None)`, `delete(expense_id) -> bool`.
+  - `build_summary(store, budget_by_category=None) -> SummaryReport` computes `total`, `by_category`, and `over_budget_categories` (sorted).
+starter_files:
+  expenses/__init__.py: ""
+  expenses/models.py: |
+    from dataclasses import dataclass
+
+
+    @dataclass(frozen=True)
+    class Expense:
+        id: str
+        category: str
+        amount: float
+        description: str = ""
+  expenses/store.py: |
+    from expenses.models import Expense
+
+
+    class ExpenseStore:
+        def __init__(self) -> None:
+            self._items: dict[str, Expense] = {}
+
+        def add(self, expense: Expense) -> None:
+            raise NotImplementedError
+
+        def list_by_category(self, category: str | None = None) -> list[Expense]:
+            raise NotImplementedError
+
+        def delete(self, expense_id: str) -> bool:
+            raise NotImplementedError
+  expenses/summary.py: |
+    from dataclasses import dataclass
+
+    from expenses.store import ExpenseStore
+
+
+    @dataclass(frozen=True)
+    class SummaryReport:
+        total: float
+        by_category: dict[str, float]
+        over_budget_categories: list[str]
+
+
+    def build_summary(
+        store: ExpenseStore, budget_by_category: dict[str, float] | None = None
+    ) -> SummaryReport:
+        raise NotImplementedError
+hidden_tests:
+  test_expenses_app.py: |
+    import pytest
+
+    from expenses.models import Expense
+    from expenses.store import ExpenseStore
+    from expenses.summary import build_summary
+
+
+    def test_expense_tracker_end_to_end() -> None:
+        with pytest.raises(ValueError):
+            Expense(id="e0", category="food", amount=-5.0)
+        with pytest.raises(ValueError):
+            Expense(id="e0", category="  ", amount=5.0)
+
+        store = ExpenseStore()
+        store.add(Expense(id="e1", category="food", amount=12.5, description="lunch"))
+        store.add(Expense(id="e2", category="food", amount=20.0, description="dinner"))
+        store.add(Expense(id="e3", category="travel", amount=45.0, description="train"))
+
+        assert len(store.list_by_category("food")) == 2
+        assert len(store.list_by_category()) == 3
+
+        report = build_summary(store, budget_by_category={"food": 30.0, "travel": 50.0})
+        assert report.total == 77.5
+        assert report.by_category == {"food": 32.5, "travel": 45.0}
+        assert report.over_budget_categories == ["food"]
+
+        assert store.delete("e2") is True
+        assert store.delete("missing") is False
+        updated = build_summary(store, budget_by_category={"food": 30.0})
+        assert updated.over_budget_categories == []

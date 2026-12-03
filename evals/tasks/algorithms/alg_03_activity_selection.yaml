@@ -1,0 +1,25 @@
+id: alg_03_activity_selection
+category: algorithms
+title: Greedy interval scheduling
+description: Select maximum number of non-overlapping intervals using greedy earliest-finish-time.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Returns maximal list of mutually compatible `[start, end)` intervals sorted by start time.
+prompt: |
+  Implement `max_non_overlapping(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]`
+  in `scheduler_greedy.py`. Two intervals `(s1, e1)` and `(s2, e2)` do not overlap if `e1 <= s2`.
+starter_files:
+  scheduler_greedy.py: |
+    def max_non_overlapping(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        raise NotImplementedError("Implement max_non_overlapping")
+hidden_tests:
+  test_scheduler_greedy.py: |
+    from scheduler_greedy import max_non_overlapping
+
+
+    def test_max_non_overlapping() -> None:
+        chosen = max_non_overlapping([(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)])
+        assert len(chosen) == 3
+        for prev, nxt in zip(chosen, chosen[1:]):
+            assert prev[1] <= nxt[0]
+        assert max_non_overlapping([]) == []

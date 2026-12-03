@@ -1,0 +1,53 @@
+id: mf_03_event_bus_filter
+category: multi_file_editing
+title: Add wildcard topic matching across event bus modules
+description: Support exact and trailing wildcard (`*`) topic matching across matcher and event bus.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Subscribers registered with `orders.*` receive `orders.created` and `orders.paid` while preserving exact topic subscriptions.
+prompt: |
+  Update `bus/matcher.py` and `bus/dispatcher.py` to support wildcard topic subscriptions
+  where `"orders.*"` matches `"orders.created"` and `"orders.items.added"` (dot-separated prefix),
+  and `"*"` matches all topics. Preserve existing exact matches.
+starter_files:
+  bus/__init__.py: ""
+  bus/matcher.py: |
+    def topic_matches(pattern: str, topic: str) -> bool:
+        return pattern == topic
+  bus/dispatcher.py: |
+    from collections.abc import Callable
+
+    from bus.matcher import topic_matches
+
+
+    class EventBus:
+        def __init__(self) -> None:
+            self._handlers: dict[str, list[Callable[[dict[str, object]], None]]] = {}
+
+        def subscribe(self, pattern: str, handler: Callable[[dict[str, object]], None]) -> None:
+            self._handlers.setdefault(pattern, []).append(handler)
+
+        def publish(self, topic: str, payload: dict[str, object]) -> int:
+            called = 0
+            for handler in self._handlers.get(topic, []):
+                handler(payload)
+                called += 1
+            return called
+hidden_tests:
+  test_bus.py: |
+    from bus.dispatcher import EventBus
+    from bus.matcher import topic_matches
+
+
+    def test_wildcard_event_bus() -> None:
+        assert topic_matches("orders.*", "orders.created") is True
+        assert topic_matches("orders.*", "orders_extra.created") is False
+        assert topic_matches("*", "anything.here") is True
+
+        seen: list[str] = []
+        bus = EventBus()
+        bus.subscribe("orders.*", lambda p: seen.append(f"wild:{p['id']}"))
+        bus.subscribe("orders.created", lambda p: seen.append(f"exact:{p['id']}"))
+        count = bus.publish("orders.created", {"id": 1})
+        assert count == 2
+        assert sorted(seen) == ["exact:1", "wild:1"]

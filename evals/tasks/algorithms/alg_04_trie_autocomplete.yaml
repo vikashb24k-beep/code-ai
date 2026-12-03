@@ -1,0 +1,44 @@
+id: alg_04_trie_autocomplete
+category: algorithms
+title: Trie with prefix autocomplete
+description: Implement a Trie data structure supporting insert, exact search, prefix check, and sorted autocomplete.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Supports `insert`, `search`, `starts_with`, and `autocomplete(prefix, limit=5)` returning sorted matches.
+prompt: |
+  Implement `Trie` in `trie.py` with methods:
+  - `insert(word: str) -> None`
+  - `search(word: str) -> bool`
+  - `starts_with(prefix: str) -> bool`
+  - `autocomplete(prefix: str, limit: int = 5) -> list[str]` (alphabetically sorted)
+starter_files:
+  trie.py: |
+    class Trie:
+        def __init__(self) -> None:
+            raise NotImplementedError("Implement Trie")
+
+        def insert(self, word: str) -> None:
+            raise NotImplementedError
+
+        def search(self, word: str) -> bool:
+            raise NotImplementedError
+
+        def starts_with(self, prefix: str) -> bool:
+            raise NotImplementedError
+
+        def autocomplete(self, prefix: str, limit: int = 5) -> list[str]:
+            raise NotImplementedError
+hidden_tests:
+  test_trie.py: |
+    from trie import Trie
+
+
+    def test_trie_operations() -> None:
+        trie = Trie()
+        for word in ["code", "coder", "coding", "cat", "car"]:
+            trie.insert(word)
+        assert trie.search("code") is True
+        assert trie.search("cod") is False
+        assert trie.starts_with("cod") is True
+        assert trie.autocomplete("cod", limit=2) == ["code", "coder"]
+        assert trie.autocomplete("z") == []

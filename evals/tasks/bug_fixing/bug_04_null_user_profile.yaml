@@ -1,0 +1,36 @@
+id: bug_04_null_user_profile
+category: bug_fixing
+title: Fix null handling in user formatter
+description: Handle missing optional profile, address, and email fields without AttributeError.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Safely defaults missing nested fields when building display summary.
+prompt: |
+  Fix `format_user_summary(user: dict[str, object] | None) -> str` in `user_fmt.py`.
+  `user`, `user["profile"]`, `profile["address"]`, and `email` may be `None` or omitted.
+  Return `"<name> (<city>, <email>)"`, substituting `"Anonymous"`, `"Unknown city"`, and `"no-email"`
+  when values are missing or empty.
+starter_files:
+  user_fmt.py: |
+    def format_user_summary(user: dict[str, object] | None) -> str:
+        name = user["name"].strip()
+        city = user["profile"]["address"]["city"].strip()
+        email = user["email"].strip()
+        return f"{name} ({city}, {email})"
+hidden_tests:
+  test_user_fmt.py: |
+    from user_fmt import format_user_summary
+
+
+    def test_format_user_summary() -> None:
+        assert format_user_summary(None) == "Anonymous (Unknown city, no-email)"
+        assert format_user_summary({"name": "Ada", "profile": None, "email": ""}) == (
+            "Ada (Unknown city, no-email)"
+        )
+        assert format_user_summary(
+            {
+                "name": "Grace",
+                "profile": {"address": {"city": "NYC"}},
+                "email": "grace@example.com",
+            }
+        ) == "Grace (NYC, grace@example.com)"

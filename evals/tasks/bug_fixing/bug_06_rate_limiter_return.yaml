@@ -1,0 +1,36 @@
+id: bug_06_rate_limiter_return
+category: bug_fixing
+title: Fix sliding-window rate limiter return value
+description: Fix inverted decision and stale timestamp pruning in sliding window rate limiter.
+difficulty: medium
+timeout: 10.0
+expected_behavior: Allows up to `limit` calls within `window_s`, prunes expired entries, and rejects excess calls without recording rejected timestamps.
+prompt: |
+  Fix `SlidingRateLimiter.allow(key: str, now: float) -> bool` in `limiter.py`.
+  `allow` must prune timestamps older than `now - window_s` (inclusive boundary: `ts <= now - window_s`
+  is expired), return `True` if count < `limit` (recording `now`), and return `False` otherwise.
+starter_files:
+  limiter.py: |
+    class SlidingRateLimiter:
+        def __init__(self, limit: int, window_s: float) -> None:
+            self.limit = limit
+            self.window_s = window_s
+            self._hits: dict[str, list[float]] = {}
+
+        def allow(self, key: str, now: float) -> bool:
+            hits = self._hits.setdefault(key, [])
+            hits.append(now)
+            return len(hits) > self.limit
+hidden_tests:
+  test_limiter.py: |
+    from limiter import SlidingRateLimiter
+
+
+    def test_sliding_rate_limiter() -> None:
+        rl = SlidingRateLimiter(limit=2, window_s=10.0)
+        assert rl.allow("u1", 1.0) is True
+        assert rl.allow("u1", 2.0) is True
+        assert rl.allow("u1", 3.0) is False
+        assert rl.allow("u1", 11.0) is True
+        assert rl.allow("u1", 12.0) is True
+        assert rl.allow("u1", 12.5) is False

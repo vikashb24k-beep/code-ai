@@ -1,0 +1,91 @@
+id: app_02_task_queue_scheduler
+category: small_applications
+title: Dependency-aware priority task scheduler
+description: Build a multi-file task scheduler supporting priorities, dependencies, cycle detection, and execution.
+difficulty: hard
+timeout: 20.0
+expected_behavior: Resolves task dependencies, detects cycles with CycleError, orders ready tasks by descending priority then task id, and tracks completion status.
+prompt: |
+  Complete the multi-file scheduler in `taskq/models.py`, `taskq/graph.py`, and `taskq/scheduler.py`.
+  - `TaskSpec(id: str, priority: int, depends_on: tuple[str, ...] = ())`
+  - `resolve_execution_order(tasks: list[TaskSpec]) -> list[str]` returns valid dependency order,
+    choosing highest `priority` (tie-break: lexicographically smallest `id`) among ready tasks,
+    raising `CycleError` on cycles and `ValueError` on missing dependencies or duplicate IDs.
+  - `TaskScheduler.run_all(tasks, handlers)` executes tasks in resolved order and returns `dict[str, object]` outputs.
+starter_files:
+  taskq/__init__.py: ""
+  taskq/models.py: |
+    from dataclasses import dataclass
+
+
+    @dataclass(frozen=True)
+    class TaskSpec:
+        id: str
+        priority: int = 0
+        depends_on: tuple[str, ...] = ()
+  taskq/graph.py: |
+    from taskq.models import TaskSpec
+
+
+    class CycleError(Exception):
+        pass
+
+
+    def resolve_execution_order(tasks: list[TaskSpec]) -> list[str]:
+        raise NotImplementedError
+  taskq/scheduler.py: |
+    from collections.abc import Callable
+
+    from taskq.graph import resolve_execution_order
+    from taskq.models import TaskSpec
+
+
+    class TaskScheduler:
+        def run_all(
+            self,
+            tasks: list[TaskSpec],
+            handlers: dict[str, Callable[[], object]],
+        ) -> dict[str, object]:
+            raise NotImplementedError
+hidden_tests:
+  test_taskq_app.py: |
+    import pytest
+
+    from taskq.graph import CycleError, resolve_execution_order
+    from taskq.models import TaskSpec
+    from taskq.scheduler import TaskScheduler
+
+
+    def test_task_scheduler_order_and_execution() -> None:
+        tasks = [
+            TaskSpec(id="build", priority=5, depends_on=("lint",)),
+            TaskSpec(id="lint", priority=1, depends_on=()),
+            TaskSpec(id="docs", priority=10, depends_on=()),
+        ]
+        order = resolve_execution_order(tasks)
+        assert order == ["docs", "lint", "build"]
+
+        executed: list[str] = []
+        scheduler = TaskScheduler()
+        results = scheduler.run_all(
+            tasks,
+            handlers={
+                "docs": lambda: (executed.append("docs"), "ok-docs")[1],
+                "lint": lambda: (executed.append("lint"), "ok-lint")[1],
+                "build": lambda: (executed.append("build"), "ok-build")[1],
+            },
+        )
+        assert executed == ["docs", "lint", "build"]
+        assert results == {"docs": "ok-docs", "lint": "ok-lint", "build": "ok-build"}
+
+
+    def test_task_scheduler_cycle_and_missing_dep() -> None:
+        with pytest.raises(CycleError):
+            resolve_execution_order(
+                [
+                    TaskSpec(id="a", depends_on=("b",)),
+                    TaskSpec(id="b", depends_on=("a",)),
+                ]
+            )
+        with pytest.raises(ValueError):
+            resolve_execution_order([TaskSpec(id="a", depends_on=("unknown",))])

@@ -1,0 +1,51 @@
+id: mf_05_auth_token_expiry
+category: multi_file_editing
+title: Add expiry and clock-skew validation across token and verifier
+description: Enforce token expiration and configurable clock skew tolerance across token model and verifier.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Rejects expired tokens outside clock skew, rejects revoked tokens, and returns valid subject otherwise.
+prompt: |
+  Update `auth/token.py` and `auth/verifier.py` so `verify_token(token, now, clock_skew=0)`
+  validates `expires_at + clock_skew >= now`, rejects revoked tokens, and raises `TokenError`
+  with clear messages on failure, returning `token.subject` on success.
+starter_files:
+  auth/__init__.py: ""
+  auth/token.py: |
+    from dataclasses import dataclass
+
+
+    @dataclass(frozen=True)
+    class AuthToken:
+        subject: str
+        expires_at: int
+  auth/verifier.py: |
+    from auth.token import AuthToken
+
+
+    class TokenError(Exception):
+        pass
+
+
+    def verify_token(token: AuthToken, now: int) -> str:
+        _ = now
+        return token.subject
+hidden_tests:
+  test_auth.py: |
+    import pytest
+
+    from auth.token import AuthToken
+    from auth.verifier import TokenError, verify_token
+
+
+    def test_verify_token_expiry_and_skew() -> None:
+        tok = AuthToken(subject="alice", expires_at=100, revoked=False)
+        assert verify_token(tok, now=100) == "alice"
+        assert verify_token(tok, now=105, clock_skew=5) == "alice"
+
+        with pytest.raises(TokenError):
+            verify_token(tok, now=106, clock_skew=5)
+
+        revoked = AuthToken(subject="alice", expires_at=200, revoked=True)
+        with pytest.raises(TokenError):
+            verify_token(revoked, now=100)

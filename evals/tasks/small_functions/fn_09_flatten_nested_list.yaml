@@ -1,0 +1,23 @@
+id: fn_09_flatten_nested_list
+category: small_functions
+title: Flatten nested integer lists
+description: Recursively flatten arbitrarily nested lists of integers.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Preserves left-to-right order of all integers across arbitrary nesting depth.
+prompt: |
+  Implement `flatten(nested: list[object]) -> list[int]` in `flatten_list.py`.
+  Each element is either an `int` or a nested `list` of `int`s/lists.
+starter_files:
+  flatten_list.py: |
+    def flatten(nested: list[object]) -> list[int]:
+        raise NotImplementedError("Implement flatten")
+hidden_tests:
+  test_flatten_list.py: |
+    from flatten_list import flatten
+
+
+    def test_flatten() -> None:
+        assert flatten([]) == []
+        assert flatten([1, [2, [3, 4], 5], [[], [6]]]) == [1, 2, 3, 4, 5, 6]
+        assert flatten([[[0]]]) == [0]

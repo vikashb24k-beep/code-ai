@@ -1,0 +1,25 @@
+id: fn_02_run_length_encode
+category: small_functions
+title: Run-length encoding
+description: Implement lossless run-length encoding for strings.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Encodes consecutive identical characters as `<char><count>` when count >= 1, returning empty string for empty input.
+prompt: |
+  Implement `rle_encode(text: str) -> str` in `rle.py`.
+  Consecutive runs of the same character should be encoded as `<char><count>`, e.g. `"aaabbc"` -> `"a3b2c1"`.
+  Return `""` for an empty string.
+starter_files:
+  rle.py: |
+    def rle_encode(text: str) -> str:
+        raise NotImplementedError("Implement rle_encode")
+hidden_tests:
+  test_rle.py: |
+    from rle import rle_encode
+
+
+    def test_rle_encode() -> None:
+        assert rle_encode("") == ""
+        assert rle_encode("a") == "a1"
+        assert rle_encode("aaabbc") == "a3b2c1"
+        assert rle_encode("abba") == "a1b2a1"

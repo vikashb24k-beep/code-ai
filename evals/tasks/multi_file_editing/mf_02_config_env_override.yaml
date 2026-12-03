@@ -1,0 +1,62 @@
+id: mf_02_config_env_override
+category: multi_file_editing
+title: Support environment overrides across config loader and validator
+description: Wire environment-variable overrides into config schema, loader, and validator modules.
+difficulty: medium
+timeout: 15.0
+expected_behavior: Env variables override file defaults, and validator rejects invalid port or negative timeout values.
+prompt: |
+  Update `cfg/schema.py`, `cfg/loader.py`, and `cfg/validator.py` so `load_config(raw, env)`
+  applies overrides from `env` (`APP_PORT`, `APP_TIMEOUT`, `APP_DEBUG`) on top of `raw`,
+  coercing types and validating via `validate_config`.
+starter_files:
+  cfg/__init__.py: ""
+  cfg/schema.py: |
+    from dataclasses import dataclass
+
+
+    @dataclass
+    class AppConfig:
+        host: str = "127.0.0.1"
+        port: int = 8000
+        timeout: float = 5.0
+        debug: bool = False
+  cfg/validator.py: |
+    from cfg.schema import AppConfig
+
+
+    def validate_config(config: AppConfig) -> AppConfig:
+        return config
+  cfg/loader.py: |
+    from cfg.schema import AppConfig
+    from cfg.validator import validate_config
+
+
+    def load_config(raw: dict[str, object], env: dict[str, str] | None = None) -> AppConfig:
+        _ = env
+        cfg = AppConfig(
+            host=str(raw.get("host", "127.0.0.1")),
+            port=int(raw.get("port", 8000)),
+        )
+        return validate_config(cfg)
+hidden_tests:
+  test_cfg.py: |
+    import pytest
+
+    from cfg.loader import load_config
+
+
+    def test_load_config_with_env_and_validation() -> None:
+        cfg = load_config(
+            {"host": "0.0.0.0", "port": 8080, "timeout": 10.0, "debug": False},
+            env={"APP_PORT": "9090", "APP_DEBUG": "true"},
+        )
+        assert cfg.host == "0.0.0.0"
+        assert cfg.port == 9090
+        assert cfg.timeout == 10.0
+        assert cfg.debug is True
+
+        with pytest.raises(ValueError):
+            load_config({}, env={"APP_PORT": "70000"})
+        with pytest.raises(ValueError):
+            load_config({"timeout": -1.0}, env={})

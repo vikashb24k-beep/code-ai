@@ -1,0 +1,24 @@
+id: fn_05_group_anagrams
+category: small_functions
+title: Group anagrams
+description: Group words that are anagrams of each other.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Groups anagrams case-sensitively, returning groups sorted internally and ordered by first word.
+prompt: |
+  Implement `group_anagrams(words: list[str]) -> list[list[str]]` in `anagrams.py`.
+  Sort each group alphabetically, and sort the outer list by each group's first element.
+starter_files:
+  anagrams.py: |
+    def group_anagrams(words: list[str]) -> list[list[str]]:
+        raise NotImplementedError("Implement group_anagrams")
+hidden_tests:
+  test_anagrams.py: |
+    from anagrams import group_anagrams
+
+
+    def test_group_anagrams() -> None:
+        result = group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"])
+        assert result == [["ate", "eat", "tea"], ["bat"], ["nat", "tan"]]
+        assert group_anagrams([]) == []
+        assert group_anagrams(["", ""]) == [["", ""]]

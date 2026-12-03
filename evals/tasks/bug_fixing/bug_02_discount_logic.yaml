@@ -1,0 +1,31 @@
+id: bug_02_discount_logic
+category: bug_fixing
+title: Fix discount calculation precedence
+description: Fix logical error in applying percentage discount before/after fixed coupon and clamping floor.
+difficulty: easy
+timeout: 10.0
+expected_behavior: Applies percentage discount first, subtracts fixed coupon second, and never returns negative totals.
+prompt: |
+  Fix `final_price(subtotal: float, discount_pct: float, coupon: float) -> float` in `pricing.py`.
+  The percentage discount applies to `subtotal`, then `coupon` is subtracted, and the final price
+  must be clamped to at least `0.0` (rounded to 2 decimals). Validate `0 <= discount_pct <= 100`.
+starter_files:
+  pricing.py: |
+    def final_price(subtotal: float, discount_pct: float, coupon: float) -> float:
+        if discount_pct < 0 or discount_pct > 100:
+            raise ValueError("Invalid discount percentage")
+        after_coupon = subtotal - coupon
+        return round(after_coupon * (1 - discount_pct / 100), 2)
+hidden_tests:
+  test_pricing.py: |
+    import pytest
+
+    from pricing import final_price
+
+
+    def test_final_price() -> None:
+        assert final_price(100.0, 20.0, 10.0) == 70.0
+        assert final_price(20.0, 50.0, 15.0) == 0.0
+        assert final_price(50.0, 0.0, 5.0) == 45.0
+        with pytest.raises(ValueError):
+            final_price(100.0, 120.0, 0.0)
