@@ -50,6 +50,21 @@ Run the mocked integration tests without an Ollama installation or server:
 .\.venv\Scripts\python.exe -m pytest -v backend\tests\test_ollama_provider.py
 ```
 
+For an explicitly enabled live check against a local Ollama server, configure
+the endpoint and an installed model, then run only the integration-marked test:
+
+```powershell
+$env:CODE_AI_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+$env:CODE_AI_OLLAMA_DEFAULT_MODEL = "deepseek-r1:8b"
+$env:CODE_AI_RUN_OLLAMA_INTEGRATION = "1"
+.\.venv\Scripts\python.exe -m pytest -v -m integration backend\tests\test_ollama_provider.py
+```
+
+The test is skipped by default and makes no network request unless
+`CODE_AI_RUN_OLLAMA_INTEGRATION=1` is set. It checks that the configured model
+is installed and that streamed response content completes; the adapter keeps
+Ollama's separate `thinking` field out of user-visible response text.
+
 `OllamaProvider` implements `generate`, `stream`, `health_check`, `list_models`, and `get_model_info`. A caller may use the registry populated by `create_app()`:
 
 ```python

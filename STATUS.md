@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-03
 **Current phase:** Phase 1 — Local LLM and persistence (P7 implemented)
-**Active gate:** Gate 1 — **IN PROGRESS** (P7 CLI implemented; live Ollama chat, commit/tag, and remote CI evidence remain)
+**Active gate:** Gate 1 — **LOCAL VERIFICATION PASSED; REMOTE CI PENDING** (live Ollama provider streaming and CLI chat verified; no Git remote is configured)
 
 ## Completed Prompts
 
@@ -50,7 +50,7 @@
 - `pytest -v` via the selected workspace Python interpreter: passed (`79 passed, 1 warning in 3.06s`)
 - P5 mocked coverage includes JSON and JSON-Schema forwarding in both chat modes, stream cancellation cleanup, errors/timeouts, registration, and app startup without server access.
 - Pylance diagnostics: no diagnostics in `backend/providers/schemas.py` or `backend/providers/ollama.py`.
-- Manual Ollama integration: not performed. The CLI exists, but `ollama list` could not reach `127.0.0.1:11434` because the sandbox denied local socket access.
+- At the P5 checkpoint, manual Ollama integration had not been performed because the sandbox denied local socket access. Later successful host-side provider integration is recorded in the Gate 1 results below.
 
 ## P6 — Database Persistence and Usage Logging (REPAIR VERIFIED; CHECKPOINT BLOCKED)
 
@@ -67,7 +67,7 @@
 - A shell-based full-suite attempt stalled at the existing health tests; the full suite completed successfully through the selected workspace Python runner.
 - At P6 completion, the requested Git branch and commit were unavailable because the workspace had no `.git` repository. P7 is documented below.
 
-## P7 — CLI Chat (IMPLEMENTED; GATE 1 IN PROGRESS)
+## P7 — CLI Chat (IMPLEMENTED; LOCAL GATE 1 VERIFICATION PASSED)
 
 - Added `code-ai chat` with installed-model validation and selection, interactive model choice, incremental response streaming, in-memory conversation history, `/exit` and `/quit`, and Ctrl+C cancellation (exit code 130).
 - Chat routes Ollama through `UsageLoggingProvider`; provider and database resources are closed in cleanup paths. Added `code-ai models list` with provider cleanup and clear errors.
@@ -78,17 +78,18 @@
 - `ruff check .`: passed; `ruff format --check .`: passed (70 files already formatted); `python -m pip check`: no broken requirements.
 - `python -m alembic upgrade head`: completed successfully.
 - A shell-based CLI test invocation stalled when Windows `asyncio.run()` attempted to create its loopback self-pipe (`socketpair`) inside the sandbox. The same targeted tests and full suite completed successfully via the selected workspace Python runner.
-- Manual Ollama chat was not performed. CLI behavior is verified with fake providers; live streaming compatibility remains unverified.
+- At the P7 checkpoint, manual Ollama chat had not been performed. Later successful host-side live provider streaming and CLI chat are recorded in the Gate 1 results below.
 
-## Gate 1 Verification (BLOCKED)
+## Gate 1 Verification (LOCAL PASSED; REMOTE CI PENDING)
 
-- `code-ai doctor` completed successfully. It detected Ollama CLI v0.20.4, Python 3.11.9, and recommended the conservative `cpu-small` tier; no GPU was detected in this run (the earlier Gate 0 report detected an NVIDIA GPU, so the discrepancy remains unresolved).
-- `code-ai eval list` completed and listed 30 tasks across six categories.
-- `code-ai eval run --solver null` completed successfully: 30 tasks, 29 completed, 0 passed, 30 failed, 1 timeout, 0.00% pass rate, 23.8 seconds. This is the null-solver baseline, not evidence of model quality.
-- Local CI-equivalent checks passed: Ruff lint, Ruff format check (70 files already formatted), `pip check`, and the full test suite (102 passed, 3 warnings in 3.71s).
-- Ollama is installed, but `ollama list` could not access `127.0.0.1:11434`; Windows reported that socket access was forbidden by the sandbox. No server was started and no model was downloaded. Live model discovery and CLI streaming therefore remain unverified.
-- Git metadata is initialized on `main`; the initial project snapshot is committed as `f49fc02` (116 files). No remote is configured, so remote CI status is unavailable; the `gate-1` tag is not created because live Ollama streaming has not passed.
-- **Gate 1 has not passed. Do not start P8 until local Ollama streaming and the required CI/Git evidence are available.**
+- **Local Gate 1 verification: PASSED.** The full pytest suite passed (`103 passed, 1 skipped`); Ruff lint passed; Ruff formatting passed (`70 files already formatted`); `pip check` reported no broken requirements; and `git diff --check` passed.
+- **Live Ollama provider integration: PASSED.** Host-side provider streaming was successfully verified against the local Ollama server.
+- **Live `code-ai chat`: PASSED.** The CLI successfully generated a response using the local model.
+- **Doctor:** detected an NVIDIA GeForce RTX 5050 Laptop GPU and CUDA 13.3.
+- **Evaluation harness:** the task catalog listed 30 tasks. The null-solver baseline executed successfully with a 0% pass rate, which is expected for a null solver and is not evidence of model quality.
+- **GitHub Actions:** `.github/workflows/ci.yml` exists. No Git remote is configured, so remote CI execution and its result are **not verified**; do not claim that GitHub Actions passed.
+- Earlier sandbox-side loopback probes and a stalled opt-in test are historical environment limitations. They are superseded by the successful later host-side provider integration and live CLI verification above.
+- **Formal Gate 1 remains pending remote CI evidence.** Do not create the `gate-1` tag until the required CI evidence is available. Do not start P8 until all formal gate requirements are satisfied.
 
 ## User-Requested UI Preview
 
@@ -102,10 +103,14 @@
 - `AGENTS.md` and `BUILD_PLAN.md` refer to `PRD.md`, but the checked-in filename is lowercase `prd.md` (a case-sensitive portability issue).
 - On this Windows host, Application Control blocks `.venv\Scripts\*.exe` shims (`pip.exe`, `code-ai.exe`); run via `.\.venv\Scripts\python.exe -m ...`.
 - `starlette.testclient` emitted a `StarletteDeprecationWarning` regarding `httpx` vs `httpx2`.
-- Ollama was not reachable for manual integration testing in this environment; mocked API coverage is available, but compatibility with the installed server version remains unverified.
 - Provider cancellation closes the client-side stream; a server-side generation cancellation endpoint is not implemented.
-- Gate 1 is blocked on sandbox access to the local Ollama endpoint and remote CI evidence. The initial local commit exists, but no remote is configured and the gate tag is withheld until live streaming passes.
+- Local Gate 1 verification has passed; formal Gate 1 completion remains pending remote CI evidence because no Git remote is configured. The `gate-1` tag is withheld until the required CI evidence is available.
 
 ## Next Recommended Task
 
-- **Resume Gate 1 verification** when local Ollama endpoint access is permitted and remote CI evidence is available; do not begin P8 before the gate passes.
+1. Review the final Git diff.
+2. Confirm only intended files are modified.
+3. Prepare the Gate 1 commit.
+4. Configure a Git remote and verify GitHub Actions before creating the formal `gate-1` tag.
+
+Do not start P8 until the formal Gate 1 requirements are satisfied.

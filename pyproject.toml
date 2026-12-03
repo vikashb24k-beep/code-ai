@@ -59,3 +59,4 @@ indent-style = "space"
 testpaths = ["backend/tests", "evals/tests"]
 pythonpath = ["."]
 addopts = "-q"
+markers = ["integration: opt-in tests that contact a local Ollama server"]

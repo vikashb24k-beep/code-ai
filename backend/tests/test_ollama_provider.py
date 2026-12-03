@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from collections.abc import Callable
 from typing import Any
 
@@ -439,7 +440,9 @@ def test_stream_yields_incremental_chunks_and_closes_response() -> None:
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
-        assert json.loads(request.content)["stream"] is True
+        request_payload = json.loads(request.content)
+        assert request_payload["model"] == "model-a"
+        assert request_payload["stream"] is True
         return httpx.Response(200, stream=stream)
 
     async def check() -> None:
@@ -457,6 +460,32 @@ def test_stream_yields_incremental_chunks_and_closes_response() -> None:
         assert chunks[-1].usage is not None
         assert chunks[-1].usage.input_tokens == 4
         assert stream.closed is True
+
+    asyncio.run(check())
+
+
+def test_stream_keeps_thinking_separate_from_response_content() -> None:
+    stream = TrackingByteStream(
+        _ndjson_chunks(
+            [
+                {"message": {"role": "assistant", "thinking": "private reasoning"}},
+                {"message": {"role": "assistant", "content": "User-facing answer"}},
+                {"message": {"role": "assistant", "content": ""}, "done": True},
+            ]
+        )
+    )
+
+    async def check() -> None:
+        async with _client(lambda _request: httpx.Response(200, stream=stream)) as client:
+            chunks = [
+                chunk
+                async for chunk in OllamaProvider(Settings(), client=client).stream(
+                    GenerationRequest(model="model-a", prompt="Answer")
+                )
+            ]
+
+        assert "".join(chunk.text for chunk in chunks) == "User-facing answer"
+        assert all("private reasoning" not in chunk.text for chunk in chunks)
 
     asyncio.run(check())
 
@@ -576,6 +605,42 @@ def test_stream_maps_timeout_and_closes_response() -> None:
                     pass
         assert "private stream timeout" not in str(exc_info.value)
         assert stream.closed is True
+
+    asyncio.run(check())
+
+
+@pytest.mark.integration
+def test_live_ollama_streaming_when_explicitly_enabled() -> None:
+    if os.environ.get("CODE_AI_RUN_OLLAMA_INTEGRATION") != "1":
+        pytest.skip("Set CODE_AI_RUN_OLLAMA_INTEGRATION=1 to contact local Ollama.")
+
+    settings = Settings()
+    model = settings.ollama_default_model
+    if not model:
+        pytest.fail("Set CODE_AI_OLLAMA_DEFAULT_MODEL to an installed local model.")
+
+    async def check() -> None:
+        provider = OllamaProvider(settings)
+        try:
+            available_models = await provider.list_models()
+            assert any(item.id == model for item in available_models)
+
+            chunks = [
+                chunk
+                async for chunk in provider.stream(
+                    GenerationRequest(
+                        model=model,
+                        prompt="Reply with one short greeting.",
+                        max_tokens=512,
+                    )
+                )
+            ]
+
+            assert chunks
+            assert any(chunk.text for chunk in chunks)
+            assert all(chunk.model == model for chunk in chunks)
+        finally:
+            await provider.aclose()
 
     asyncio.run(check())
 

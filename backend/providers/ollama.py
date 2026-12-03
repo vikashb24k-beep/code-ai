@@ -434,15 +434,30 @@ class OllamaProvider(BaseLLMProvider):
                             continue
                         event = self._parse_stream_event(line, model)
                         message = event.get("message")
-                        if not isinstance(message, dict) or not isinstance(
-                            message.get("content"), str
-                        ):
+                        if not isinstance(message, dict):
                             raise GenerationError(
                                 "Ollama returned a malformed streaming chunk.",
                                 provider_name=self.name,
                                 model=model,
                             )
-                        content = message["content"]
+                        thinking = message.get("thinking")
+                        if "thinking" in message and not isinstance(thinking, str):
+                            raise GenerationError(
+                                "Ollama returned a malformed streaming chunk.",
+                                provider_name=self.name,
+                                model=model,
+                            )
+                        content = (
+                            ""
+                            if "content" not in message and isinstance(thinking, str)
+                            else message.get("content")
+                        )
+                        if not isinstance(content, str):
+                            raise GenerationError(
+                                "Ollama returned a malformed streaming chunk.",
+                                provider_name=self.name,
+                                model=model,
+                            )
                         done = event.get("done", False)
                         if not isinstance(done, bool):
                             raise GenerationError(
